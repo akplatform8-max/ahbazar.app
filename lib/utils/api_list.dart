@@ -1,5 +1,5 @@
 class ApiList {
-  static const baseUrl = "https://ahvix.proo.one";
+  static const baseUrl = "https://ahbazar.com";
   static const licenseCode = "i9u99tt4-f0w6-71w7-8394-y968t02516r11";
   static const login = "$baseUrl/api/auth/login";
   static const forgotPassword = "$baseUrl/api/auth/forgot-password";
