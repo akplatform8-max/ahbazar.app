@@ -1,0 +1,46 @@
+﻿{
+  "project_info": {
+    "project_number": "806204285496",
+    "project_id": "shopking-b8b78",
+    "storage_bucket": "shopking-b8b78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:806204285496:android:fa86021a8de4f9f5a07ccd",
+        "android_client_info": {
+          "package_name": "com.ahbazar.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "806204285496-nlcn2cs2o2efni3dgvd2uj20bqgmoorb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8laxWLEg7ivvJWf_kd0nvPwwnrBUk-QE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "806204285496-1urn135n96umi8iqa5rghmsfimo0l1o4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "806204285496-hks7hquno8u2o2hbfsukfns0inljtivr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ahbazar.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
