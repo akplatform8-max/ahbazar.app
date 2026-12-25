@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -21,51 +22,64 @@ final box = GetStorage();
 
 dynamic langValue = const Locale('en', null);
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Tune Flutter image memory cache for fast scrolling & low GC pressure
   PaintingBinding.instance.imageCache.maximumSize = 250;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 120 << 20; // 120 MB
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 120 << 20;
 
-  // Only essential local init before first frame (parallel)
-  await Future.wait([
-    GetStorage.init(),
-    Firebase.initializeApp(),
-  ]);
+  try {
+    await GetStorage.init();
+  } catch (_) {}
 
-  Get.put(CartController(), permanent: true);
-  Get.put(WishlistController(), permanent: true);
+  if (!kIsWeb) {
+    try {
+      await Firebase.initializeApp();
+    } catch (_) {}
+  }
 
-  SystemChrome.setEnabledSystemUIMode(
-    SystemUiMode.manual,
-    overlays: SystemUiOverlay.values,
-  );
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarIconBrightness: Brightness.dark,
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  try {
+    Get.put(CartController(), permanent: true);
+    Get.put(WishlistController(), permanent: true);
+  } catch (_) {}
 
-  if (box.read('languageCode') != null) {
-    langValue = Locale(box.read('languageCode'), null);
-  } else {
+  if (!kIsWeb) {
+    try {
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+      );
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+    } catch (_) {}
+  }
+
+  try {
+    if (box.read('languageCode') != null) {
+      langValue = Locale(box.read('languageCode'), null);
+    } else {
+      langValue = const Locale('en', 'EN');
+    }
+  } catch (_) {
     langValue = const Locale('en', 'EN');
   }
 
-  // Launch UI immediately — never block first frame with network calls
   runApp(const MyApp());
 
-  // Run non-blocking background services after UI renders
-  unawaited(_initBackgroundServices());
+  if (!kIsWeb) {
+    unawaited(_initBackgroundServices());
+  }
 }
 
 Future<void> _initBackgroundServices() async {
@@ -81,9 +95,7 @@ Future<void> _initBackgroundServices() async {
       body = NotificationHelper.convertNotification(remoteMessage.data);
     }
     await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-  } catch (_) {
-    // Keep app responsive even if FCM is offline/unconfigured
-  }
+  } catch (_) {}
 }
 
 class MyApp extends StatelessWidget {
