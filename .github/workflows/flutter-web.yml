@@ -35,6 +35,9 @@ jobs:
       - name: Build web
         run: flutter build web --release --base-href "/ahbazar.app/"
 
+      - name: SPA fallback for GitHub Pages
+        run: cp build/web/index.html build/web/404.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
